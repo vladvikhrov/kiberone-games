@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10252d">
+  <title>Карточный рейд</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="levels.js"></script>
+  <script defer src="logic.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="render.js"></script>
+  <script defer src="queue-input.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span id="brand-icon" aria-hidden="true"></span><span>Карточный рейд</span></div>
+      <nav id="levels" aria-label="Уровни"></nav>
+      <div class="header-actions">
+        <button type="button" id="show-results" class="show-results" hidden></button>
+        <div id="stars-total" class="stars-total"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="start-screen" class="feature start-screen" aria-labelledby="start-title">
+      <div class="feature-copy">
+        <div class="cover-meta">Полевой атлас <span>01—12</span></div>
+        <h1 id="start-title">Карточный<br>рейд</h1>
+        <p>Собери маршрут из карт и проведи робота-разведчика через 12 уровней.</p>
+        <button type="button" class="action primary" id="start"></button>
+        <div class="author">Автор игры · Влад</div>
+      </div>
+      <div id="start-art" class="feature-art"></div>
+    </section>
+
+    <section id="level-screen" class="game-layout" aria-labelledby="level-title" hidden>
+      <div class="mission-area">
+        <aside class="goal-panel" aria-labelledby="level-title">
+          <div class="mission-index"><span id="chapter-name"></span><span id="level-number"></span></div>
+          <h1 id="level-title"></h1>
+          <div id="goal-art" class="goal-art"></div>
+          <h2 id="goal-title">Задание</h2>
+          <div id="goal-text" class="goal-text"></div>
+          <div id="bonus" class="bonus"></div>
+        </aside>
+        <section class="field-panel" aria-label="Игровое поле">
+          <div id="field" class="field-stage"></div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="program-panel" aria-labelledby="program-title">
+        <div class="section-heading">
+          <h2 id="program-title">Программа</h2>
+          <span id="program-hint"></span>
+          <span id="program-count"></span>
+        </div>
+        <div id="program" class="program-strip" aria-label="Очередь карт"></div>
+      </section>
+
+      <section class="hand-panel" aria-labelledby="hand-title">
+        <div class="hand-area">
+          <h2 id="hand-title">Карты в руке</h2>
+          <div id="hand" class="hand"></div>
+        </div>
+        <div id="controls" class="controls">
+          <button type="button" id="retry" class="action secondary" hidden></button>
+          <button type="button" id="action" class="action primary"></button>
+        </div>
+      </section>
+    </section>
+
+    <section id="milestone-screen" class="feature milestone-screen" aria-labelledby="milestone-title" hidden>
+      <div class="feature-copy">
+        <div class="unlock-label" id="milestone-label">Новая карта</div>
+        <h1 id="milestone-title"></h1>
+        <p id="milestone-text"></p>
+        <div id="demo" class="demo"></div>
+        <div class="milestone-actions">
+          <button type="button" class="action primary" id="next-chapter"></button>
+          <button type="button" class="action secondary" id="demo-play"></button>
+        </div>
+      </div>
+      <div id="milestone-art" class="feature-art"></div>
+    </section>
+    <section id="summary-screen" class="feature summary-screen" aria-labelledby="summary-title" hidden>
+      <div class="summary-copy">
+        <h1 id="summary-title">Рейд завершён!</h1>
+        <dl class="summary-stats">
+          <div><dt>Уровни</dt><dd id="summary-completed"></dd></div>
+          <div><dt>Звёзды</dt><dd id="summary-total"></dd></div>
+        </dl>
+        <p class="summary-best"><strong id="summary-best"></strong></p>
+        <h2 class="chapter-heading">Выбери уровень для нового рейда</h2>
+        <div id="summary-levels" class="summary-levels" aria-label="Главы кампании"></div>
+        <button type="button" class="action primary" id="replay-first"></button>
+      </div>
+      <figure class="summary-award">
+        <div id="summary-art" class="summary-art"></div>
+        <figcaption>Знак разведчика</figcaption>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>
