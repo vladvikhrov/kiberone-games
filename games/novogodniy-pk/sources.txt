@@ -1,0 +1,19 @@
+Справочник мастерской
+
+Серии процессоров и видеокарт
+https://www.intel.com/content/www/us/en/products/details/processors/core.html
+https://www.amd.com/en/products/processors/desktops/ryzen.html
+https://www.nvidia.com/en-us/geforce/graphics-cards/
+https://www.amd.com/en/products/graphics/desktops/radeon.html
+
+Оперативная память и блоки питания
+https://www.kingston.com/datasheets/KF560C36BBEA-32.pdf
+https://www.corsair.com/us/en/c/memory
+https://seasonic.com/focus-gx/
+https://www.corsair.com/us/en/p/psu/cp-9020295-na/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-cp-9020295-na
+
+Ноутбуки
+https://www.lenovo.com/us/en/c/laptops/thinkpad/
+https://www.asus.com/laptops/for-home/vivobook/
+https://www.apple.com/macbook-air/
+https://support.apple.com/en-in/102336

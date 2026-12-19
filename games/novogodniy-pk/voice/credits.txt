@@ -1,0 +1,4 @@
+Русские реплики игры записаны с помощью Piper, голос ru_RU-denis-medium.
+Модель и описание набора голосов CC0
+https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/denis/medium
+В игре используются только готовые записи. Интернет не нужен.
