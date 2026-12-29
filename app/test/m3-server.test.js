@@ -27,7 +27,7 @@ before(() => {
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 async function serve(options = {}) {
-  const port = 40000 + crypto.randomInt(20000);
+  const port = 0;
   const known = new Set(['big', 'huge', 'small'].map((n) => blobs[n].hex)); // outside лежит рядом, но не в каталоге
   const s = createServer({
     iface: IFACE, fingerprint: 'x', port, blobPath: (h) => path.join(tmp, h),

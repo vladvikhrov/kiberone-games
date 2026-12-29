@@ -53,7 +53,7 @@ function snapshotOf(lib) {
     return { catalog: fs.readFileSync(lib.catalogPath), seq: lib.seq(), blobs };
   };
 }
-async function tutorServer(t, options = {}, port = 40000 + crypto.randomInt(20000)) {
+async function tutorServer(t, options = {}, port = 0) {
   const s = createServer({ iface: IFACE, fingerprint: t.school.fingerprint, snapshot: snapshotOf(t.lib), blobPath: (h) => path.join(t.lib.blobsDir, h), port, ...options });
   await s.start();
   return s;
@@ -153,8 +153,8 @@ async function tamperServer(t, mode) {
     res.writeHead(206, { 'Content-Range': cr, 'Content-Length': body.length });
     return res.end(body);
   });
-  const port = 40000 + crypto.randomInt(20000);
-  await new Promise((r) => s.listen(port, '127.0.0.1', r));
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  const port = s.address().port;
   return { port, stop: () => new Promise((r) => { s.closeAllConnections(); s.close(r); }) };
 }
 
@@ -369,8 +369,8 @@ test('сеть ученика: 206 только с того места, где �
   const data = crypto.randomBytes(5000);
   const replies = [];
   const s = http.createServer((req, res) => { const r = replies.shift(); r(req, res); });
-  const port = 40000 + crypto.randomInt(20000);
-  await new Promise((r) => s.listen(port, '127.0.0.1', r));
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  const port = s.address().port;
   const net = createSchoolNet({ port, interfaces: () => ({}) });
   const file = path.join(tmp, 'sn.part');
   const p = `/v1/blobs/sha256/${sha(data)}`;

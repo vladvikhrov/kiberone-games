@@ -109,7 +109,7 @@ test('К20а: соль живёт весь запуск программы ть�
   const dir = dirOf('k20a-serve');
   const v = V.createVotes({ dir });
   for (let round = 0; round < 2; round += 1) {
-    const s = createServer({ iface: IFACE, fingerprint: 'x', port: 40000 + crypto.randomInt(20000), blobPath: () => '/nope', votes: v,
+    const s = createServer({ iface: IFACE, fingerprint: 'x', port: 0, blobPath: () => '/nope', votes: v,
       snapshot: () => ({ catalog: Buffer.from('{}'), seq: 1, blobs: new Set(), modes: CATALOG }) });
     await s.start();
     const r = await postVote(s.port, { game: 'kiberpochta', mode: 'default', value: 4 }, { from: '127.0.0.9' });
@@ -243,7 +243,7 @@ function snapshotOf(lib) {
 async function tutorServer(dir, options = {}) {
   const votes = options.votes || V.createVotes({ dir });
   const s = createServer({ iface: IFACE, fingerprint: school.school.fingerprint, snapshot: snapshotOf(school.lib), blobPath: (h) => path.join(school.lib.blobsDir, h),
-    port: 40000 + crypto.randomInt(20000), votes, ...options });
+    port: 0, votes, ...options });
   await s.start();
   return { s, votes };
 }
@@ -289,7 +289,7 @@ test('Сервер: POST /v1/votes — 204, 409, 413, 411, 415, 403 при Origi
     assert.equal(votes.marks(), 3);
   } finally { await s.stop(); }
   // Сервер без модуля голосов (М2, М3) голоса не принимает
-  const plain = createServer({ iface: IFACE, fingerprint: 'x', port: 40000 + crypto.randomInt(20000), blobPath: () => '/nope', snapshot: () => ({ catalog: Buffer.from('{}'), seq: 1, blobs: new Set() }) });
+  const plain = createServer({ iface: IFACE, fingerprint: 'x', port: 0, blobPath: () => '/nope', snapshot: () => ({ catalog: Buffer.from('{}'), seq: 1, blobs: new Set() }) });
   await plain.start();
   try {
     assert.equal((await postVote(plain.port, { game: 'big', mode: 'default', value: 2 })).status, 404);

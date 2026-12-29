@@ -36,9 +36,10 @@ before(async () => {
   const game = path.join(tmp, 'tri.kibgames');
   await pack(path.join(APP, 'testgames', 'tri-rezhima'), { key: path.join(tmp, 'keys', 'avtor.key.pem'), out: game });
   school = await makeSchool(path.join(tmp, 'tutor'), { games: [game] });
-  port = 40000 + crypto.randomInt(20000);
+  port = 0;
   server = createServer({ iface: IFACE, fingerprint: school.school.fingerprint, snapshot: snapshotOf(school.lib), blobPath: (h) => path.join(school.lib.blobsDir, h), port });
   await server.start();
+  port = server.port;
 });
 after(async () => { await server.stop(); fs.rmSync(tmp, { recursive: true, force: true }); });
 

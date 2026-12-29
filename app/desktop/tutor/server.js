@@ -260,6 +260,9 @@ function createServer({ iface, fingerprint, snapshot, blobPath, votes = null, po
       httpServer.listen(port, iface.address, () => { httpServer.off('error', reject); resolve(); });
     }).catch((err) => { httpServer = null; throw new ServerError(err.code === 'EADDRINUSE' ? `Порт ${port} занят другой программой` : 'Раздачу не удалось включить'); });
 
+    // В тестах ОС выбирает доступный порт TCP. Обнаружение использует тот же номер.
+    if (port === 0) port = httpServer.address().port;
+
     // На Linux сокет на конкретном адресе не получает широковещание, поэтому 0.0.0.0 и проверка отправителя
     udp = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     udp.on('message', onDiscovery);
@@ -299,7 +302,7 @@ function createServer({ iface, fingerprint, snapshot, blobPath, votes = null, po
   }
 
   return {
-    start, stop, running: () => !!httpServer, address: iface.address, port, name: iface.name, load,
+    start, stop, running: () => !!httpServer, address: iface.address, get port() { return port; }, name: iface.name, load,
     /* «Скачать быстрее»: без предела до выключения раздачи. */
     setFast(fast) { bucket.setRate(fast ? 0 : rate); },
   };
