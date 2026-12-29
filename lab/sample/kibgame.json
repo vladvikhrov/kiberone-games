@@ -1,0 +1,27 @@
+{
+  "id": "bridge-step",
+  "title": "Сигнал у моста",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "description": "Выбери место для поворота.",
+  "grades": "1–2 класс",
+  "topic": "Порядок команд",
+  "authors": [
+    "К1 Тест"
+  ],
+  "minutes": 5,
+  "minAppVersion": "1.1.0",
+  "modes": [
+    {
+      "id": "example",
+      "title": "С примером",
+      "about": "Посмотри на пример и выбери место."
+    },
+    {
+      "id": "practice",
+      "title": "Подсказка у моста",
+      "about": "Поставь поворот перед мостом",
+      "entry": "index.html"
+    }
+  ]
+}

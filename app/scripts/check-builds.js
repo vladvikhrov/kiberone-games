@@ -66,6 +66,13 @@ if (!process.argv.includes('--no-build')) {
 
 const student = inspect(STUDENT);
 const tutor = inspect(TUTOR);
+const pins = require('../desktop/vitrina/starter.json');
+for (const [name, hash] of Object.entries(pins)) {
+  const bytes = asar.extractFile(STUDENT, path.join('starter', name));
+  if (require('node:crypto').createHash('sha256').update(bytes).digest('hex') !== hash)
+    throw new Error('Не совпадает стартовый пакет ' + name);
+}
+console.log('Проверены файлы игр в app.asar:', Object.keys(pins).length);
 const studentOk = student.files.length === 0 && student.strings.length === 0;
 const harnessOk = [student, tutor].every((b) => b.harness.length === 0 && b.harnessStrings.length === 0);
 const netOk = student.list.includes('desktop/school-net.js') && tutor.list.includes('desktop/tutor/server.js');

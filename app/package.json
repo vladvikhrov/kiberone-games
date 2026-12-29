@@ -1,7 +1,7 @@
 {
   "name": "kibgames",
   "productName": "Игры KIBERone",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Игры KIBERone: запуск файлов .kibgames в песочнице",
   "private": true,
   "license": "UNLICENSED",
@@ -51,7 +51,25 @@
       "desktop/**",
       "!desktop/tutor/**",
       "shared/**",
-      "package.json"
+      "package.json",
+      {
+        "from": "../kibgames",
+        "to": "starter",
+        "filter": [
+          "bip-hudozhnik-1.0.2.kibgames",
+          "golosa-geroev-1.0.2.kibgames",
+          "kartochnyy-reyd-1.1.0.kibgames",
+          "kiberpochta-1.0.0.kibgames",
+          "kukolovod-1.0.0.kibgames",
+          "logicheskaya-stantsiya-1.0.0.kibgames",
+          "montazher-bip-1.0.0.kibgames",
+          "nauchi-bipa-1.0.2.kibgames",
+          "novogodniy-pk-3.1.0.kibgames",
+          "ostrov-koordinat-1.0.0.kibgames",
+          "ozhivi-kartinku-1.0.0.kibgames",
+          "vzlomai-seif-2.0.0.kibgames"
+        ]
+      }
     ],
     "asar": true,
     "fileAssociations": [
@@ -67,7 +85,7 @@
       "oneClick": false,
       "perMachine": true,
       "allowToChangeInstallationDirectory": true,
-      "deleteAppDataOnUninstall": true,
+      "deleteAppDataOnUninstall": false,
       "include": "build/installer.nsh",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",

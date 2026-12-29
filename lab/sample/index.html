@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Сигнал у моста</title>
+  <style>
+    body {
+      margin: 8%;
+      font: 24px sans-serif;
+    }
+    button,
+    b {
+      font: inherit;
+      padding: 15px;
+      background: #ff5b14;
+      border: 2px solid;
+    }
+    button {
+      background: white;
+      cursor: pointer;
+    }
+    strong {
+      border-bottom: 5px solid #ff5b14;
+    }
+  </style>
+  <h1>Поставь поворот <strong>перед</strong> мостом</h1>
+  <p>Маршрут идёт слева направо.</p>
+  <p id="model">Пример на дорожке с воротами · Поворот → Ворота</p>
+  <div style="display: flex; align-items: end; gap: 16px; flex-wrap: wrap">
+    <button>Поворот</button>
+    <div id="bridge"><b style="display: block; text-align: center">Мост</b></div>
+    <button>Поворот</button>
+  </div>
+  <p role="status"></p>
+  <script>
+    const word = document.querySelector('strong'),
+      out = document.querySelector('[role=status]');
+    const model = document.querySelector('#model');
+    if (new URLSearchParams(location.search).get('mode') === 'practice') {
+      model.hidden = true;
+      const task = document.querySelector('h1');
+      task.style = 'font-size:22px;max-width:225px;text-align:center';
+      document.querySelector('#bridge').prepend(task);
+    }
+    let next = false;
+    document.querySelectorAll('button').forEach(
+      (btn, i) =>
+        (btn.onclick = () => {
+          if (i !== Number(next)) {
+            out.textContent = i ? 'Здесь мост уже позади.' : 'Здесь мост ещё впереди.';
+            return;
+          }
+          if (!next) {
+            word.textContent = 'после';
+            model.hidden = true;
+            next = true;
+            out.textContent = 'Верно! Теперь условие изменилось.';
+          } else {
+            out.textContent = 'Готово! Объясни, почему поворот переместился.';
+            document.querySelectorAll('button').forEach((b) => (b.disabled = true));
+          }
+        }),
+    );
+  </script>
+</html>

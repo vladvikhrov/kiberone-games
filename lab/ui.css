@@ -1,0 +1,231 @@
+@font-face {
+  font-family: Golos;
+  src: url(../app/desktop/vitrina/ui/fonts/golos-text-cyrillic.woff2);
+}
+:root {
+  --ink: #111;
+  --action: #ff5b14;
+  --gap: 20px;
+  --paper: white;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #d6d9dc;
+  color: var(--ink);
+  font:
+    17px Golos,
+    Arial;
+  overflow-wrap: anywhere;
+}
+header,
+footer,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+header {
+  background: white;
+  padding: 14px 5%;
+  font-size: 25px;
+  font-weight: 800;
+}
+header.dark,
+.on {
+  background: #111;
+  color: white;
+}
+header small {
+  margin-left: auto;
+}
+aside {
+  background: var(--action);
+  text-align: center;
+  padding: 5px;
+  letter-spacing: 4px;
+}
+small,
+aside,
+footer {
+  font: bold 14px monospace;
+  text-transform: uppercase;
+}
+.logo {
+  background: var(--action);
+  color: black;
+  border: 2px solid currentColor;
+  padding: 5px 9px;
+  box-shadow: 3px 3px;
+}
+.dark .logo {
+  border-color: white;
+  box-shadow: 3px 3px white;
+}
+main,
+footer {
+  width: min(90%, 1120px);
+  margin: 28px auto;
+}
+main {
+  min-height: 450px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 48px);
+  margin: 12px 0 24px;
+  line-height: 1.12;
+}
+h2 {
+  font-size: 24px;
+  margin: 6px 0 14px;
+}
+p {
+  line-height: 1.5;
+  color: #40454a;
+}
+button,
+article,
+select {
+  background: white;
+  border: 2px solid #111;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  box-shadow: 4px 4px #111;
+  max-width: 100%;
+  min-height: 44px;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover {
+  transform: translate(-2px, -2px);
+}
+button:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+:focus-visible {
+  outline: 4px solid #1356d9;
+  outline-offset: 5px;
+}
+article {
+  font-weight: 400;
+  padding: 24px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.list {
+  display: grid;
+  gap: 16px;
+}
+.game {
+  display: flex;
+  gap: 18px;
+  text-align: left;
+  align-items: center;
+  padding: 12px;
+}
+img {
+  width: 128px;
+  max-width: 38%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  border: 2px solid #111;
+}
+.game small {
+  display: block;
+  margin-top: 8px;
+}
+.go {
+  background: var(--action);
+  color: #111;
+  font-size: 20px;
+}
+.choice {
+  text-align: left;
+  font-size: 27px;
+  padding: 32px;
+  min-height: 215px;
+}
+.choice span {
+  display: block;
+  font: 17px Golos;
+  margin-top: 20px;
+}
+.status {
+  padding: 10px 0;
+  border-top: 1px solid #c4c8cc;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+footer {
+  padding-top: 16px;
+  border-top: 2px solid;
+}
+.panel {
+  max-width: 690px;
+  margin: 52px auto;
+}
+label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 12px;
+}
+input {
+  width: 22px;
+  height: 22px;
+  accent-color: black;
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  main {
+    min-height: 0;
+  }
+  .game {
+    gap: 10px;
+  }
+  article,
+  .choice {
+    padding: 15px;
+  }
+}
+main {
+  min-height: 0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+article button {
+  margin: 8px 12px 8px 0;
+}
+#notice {
+  color: #8c1900;
+  font-weight: 700;
+}
+
+#adult {
+  width: 9em;
+  height: 44px;
+  font: 20px monospace;
+  border: 2px solid #111;
+  padding: 6px;
+}
+label {
+  flex-wrap: wrap;
+}

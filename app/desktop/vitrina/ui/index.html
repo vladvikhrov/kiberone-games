@@ -19,8 +19,19 @@
 </header>
 <main class="page" id="page">
   <div class="page-head" id="page-head">
-    <h1>Во что поиграем?</h1>
+    <div class="market-head">
+      <h1>Во что поиграем?</h1>
+      <span id="count" class="mono"></span>
+    </div>
+    <div class="market-controls">
     <nav class="filters" id="filters" aria-label="Фильтр по группе"></nav>
+      <button class="btn-filter best" id="best" type="button" aria-pressed="false" title="Сначала игры с самым высоким рейтингом. Нужно минимум пять оценок.">★ Сначала лучшие</button>
+    </div>
+    <aside class="pitch">
+      <span class="idea-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17h6v-2a7 7 0 1 0-6 0zM9 21h6M12 17v-6m-3-2 3 2 3-2"/></svg></span>
+      <div><strong>Придумай свою игру</strong><span>Расскажи идею тьютору и получи дополнительные кибероны.</span></div>
+    </aside>
+    <p id="rank-note" class="note note-small" hidden></p>
   </div>
   <section class="ask" id="ask" hidden></section>
   <p class="note" id="empty" hidden></p>

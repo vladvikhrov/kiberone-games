@@ -50,7 +50,18 @@ function unpackCode(input){
  return state;
 }
 let canSave=true,permanent=!inK1;
+const bridge=inK1 && window.workshop;
+const localSlot=bridge && bridge.read();
+if(bridge && !localSlot) {
+ document.body.textContent='Не удалось прочитать сохранение. Позови тьютора.';
+ throw Error('Слот недоступен');
+}
 function loadGame(){
+ if(localSlot){
+  const state=localSlot.text?JSON.parse(localSlot.text):fresh();
+  if(localSlot.lesson)state.sound=false;
+  return state;
+ }
  for(const store of (inK1?['sessionStorage']:['localStorage','sessionStorage'])){
   try{
    const item=JSON.parse(window[store].getItem(storage));
@@ -62,6 +73,19 @@ function loadGame(){
 function save(){
  try{
   const snapshot=JSON.stringify(s);
+  if(localSlot){
+   let ok=false;
+   try{ok=bridge.save(snapshot)}catch{}
+   let status=document.getElementById('disk');
+   if(!status){
+    status=document.createElement('output');status.id='disk';
+    status.style='position:fixed;bottom:2px;right:4px;padding:3px 8px;z-index:20;background:white;font: bold 14px sans-serif;pointer-events:none';
+    document.body.append(status);
+   }
+   status.style.color=ok?'#164528':'#a00000';
+   status.textContent=localSlot.slot+' · '+(ok?'Сохранено':'Не удалось сохранить. Оставь игру открытой.');
+   return;
+  }
   if(permanent){
    try{localStorage.setItem(storage,snapshot);return}
    catch{permanent=false;note('Автосохранение недоступно. Запиши код мастерской.')}
@@ -71,17 +95,19 @@ function save(){
 }
 function savePanel(){
  panel('progress','Мой прогресс',`<div class="save-panel">
-  <p>${permanent?'Игра сохраняется в этом браузере на этом компьютере.':'Перед выходом сфотографируй код или перепиши его.'}</p>
+  <p>${localSlot?document.getElementById('disk').textContent:permanent?'Игра сохраняется в этом браузере на этом компьютере.':'Перед выходом сфотографируй код или перепиши его.'}</p>
   <div class="save-sheet"><strong>Код мастерской</strong>
   <output>${studioCode(s)}</output><p>Заказы · ${s.total}　 Монеты · ${s.coins}</p></div>
   <p>Код переносит монеты, покупки, подарки и достижения. Текущий заказ начнётся заново.</p>
-  <label for="save-input">Продолжить по коду</label>
+  ${localSlot?.lesson?'':`<label for="save-input">Продолжить по коду</label>
   <input id="save-input" spellcheck="false" maxlength="160" placeholder="Введи код" autocomplete="off">
   <p id="save-message" role="status"></p>
-  <div class="actions">${button('restore','Загрузить','primary')}${button('close','Назад','secondary')}</div>
+  <div class="actions">${button('restore','Загрузить','primary')}</div>`}
+  <div class="actions">${localSlot?button('retry','Сохранить ещё раз','secondary'):''}${button('close','Назад','secondary')}</div>
  </div>`);
 }
 function restore(){
+ if(localSlot?.lesson)return;
  const el=$('#save-input'),state=unpackCode(el.value),msg=$('#save-message');
  if(!state){msg.textContent='Код не подошёл. Сверь все буквы и цифры.';el.focus();return}
  if(el.dataset.checked!==el.value){

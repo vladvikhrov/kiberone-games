@@ -119,7 +119,8 @@ function serveGame(ses, pkg) {
   });
 }
 
-function guardWindow(win, id, log) {
+function guardWindow(win, id, log, workshop) {
+  let asking = false;
   const contents = win.webContents;
   const stay = (event, url) => {
     if (!isOwnUrl(url, id)) { log('navigation', String(url).slice(0, 200)); event.preventDefault(); }
@@ -135,21 +136,40 @@ function guardWindow(win, id, log) {
   contents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return;
     const reload = input.key === 'F5' || ((input.control || input.meta) && input.key.toLowerCase() === 'r');
-    if (reload) { event.preventDefault(); contents.reload(); return; }
+    if (reload) {
+      event.preventDefault();
+      if (!workshop?.failed) contents.reload();
+      else if (!asking) {
+        asking = true;
+        dialog.showMessageBox(win, {
+          message: 'Не удалось сохранить. Перезагрузить и потерять последний шаг?',
+          buttons: ['Продолжить игру', 'Перезагрузить'], cancelId: 0, defaultId: 0,
+        }).then(({ response }) => {
+          asking = false;
+          if (response === 1 && !win.isDestroyed()) contents.reload();
+        });
+      }
+      return;
+    }
     if (input.key === 'Escape') {
       event.preventDefault();
+      if (asking || input.isAutoRepeat) return;
+      asking = true;
       dialog.showMessageBox(win, {
         type: 'question', buttons: ['Продолжить игру', 'Выйти'], defaultId: 0, cancelId: 0,
-        title: 'Выход из игры', message: 'Выйти из игры? Прогресс будет потерян.',
-      }).then(({ response }) => { if (response === 1 && !win.isDestroyed()) win.destroy(); }); // destroy сработает и у зависшей игры
+        title: 'Выход из игры', message: workshop ? (workshop.failed ? 'Не удалось сохранить. Выйти без последнего шага?' : 'Закрыть игру? Последняя запись останется на ноутбуке.') : 'Выйти из игры? Прогресс будет потерян.',
+      }).then(({ response }) => { asking = false; if (response === 1 && !win.isDestroyed()) win.destroy(); }); // destroy сработает и у зависшей игры
     }
   });
 }
 
 /* Открывает проверенный пакет (результат readPackage). Возвращает окно и обещание загрузки.
    mode: id режима из манифеста, по умолчанию первый. Значение ?mode= собирается только из id манифеста (ADR-0002, 3.6). */
-async function openGame(pkg, { show = true, fullscreen = true, onEvent = () => {}, mode } = {}) {
+async function openGame(pkg, { show = true, fullscreen = true, onEvent = () => {}, mode, workshop } = {}) {
   const { id, title } = pkg.manifest;
+  if (workshop && (!pkg.trust.trusted || !workshop.store.belongsTo(pkg))) {
+    throw new PackageError('Слот принадлежит другой игре');
+  }
   const log = (kind, detail) => onEvent({ kind, detail });
   const modes = gameModes(pkg.manifest);
   const chosen = mode === undefined ? modes[0] : modes.find((m) => m.id === mode);
@@ -159,6 +179,7 @@ async function openGame(pkg, { show = true, fullscreen = true, onEvent = () => {
   const running = runningGames.get(id);
   if (running && !running.isDestroyed()) {
     log('already-open', id);
+    if (running.isMinimized()) running.restore();
     if (running.isVisible()) running.focus();
     return { window: running, url: running.webContents.getURL(), loaded: Promise.resolve(), alreadyOpen: true };
   }
@@ -173,6 +194,7 @@ async function openGame(pkg, { show = true, fullscreen = true, onEvent = () => {
     width: 1920, height: 1080,
     webPreferences: {
       session: ses,
+      ...(workshop ? {preload: require.resolve('./workshop-preload')} : {}),
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
@@ -188,7 +210,29 @@ async function openGame(pkg, { show = true, fullscreen = true, onEvent = () => {
     },
   });
   win.setMenu(null);
-  guardWindow(win, id, log);
+  guardWindow(win, id, log, workshop);
+  if (workshop) {
+    const contents = win.webContents;
+    const allowed = e => e.sender === contents && e.senderFrame === contents.mainFrame &&
+      isOwnUrl(e.senderFrame.url,id);
+    contents.ipc.on('workshop.read', e => {
+      let result = null;
+      if (allowed(e)) {
+        try { result = {text: workshop.store.load(), lesson: workshop.lesson, slot: workshop.slot}; } catch {}
+      }
+      e.returnValue = result;
+    });
+    contents.ipc.on('workshop.write', (e,text) => {
+      let ok = false;
+      if (allowed(e)) {
+        try { workshop.store.write(text); ok = true; } catch {}
+        const wasFailed = workshop.failed;
+        workshop.failed = !ok;
+        if (!!wasFailed !== workshop.failed) workshop.onStatus?.();
+      }
+      e.returnValue = ok;
+    });
+  }
   runningGames.set(id, win);
   win.on('closed', () => { if (runningGames.get(id) === win) runningGames.delete(id); });
   // Упавшая игра оставила бы пустое окно на весь экран

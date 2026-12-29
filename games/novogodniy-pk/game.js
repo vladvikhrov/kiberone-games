@@ -139,7 +139,7 @@ function workScreen(){
   visual=machine(pc,resultScreen(w));sound=['send'];
  }
  const status={stock:'Склад',scan:'Покажи деталь',extra:'Для заказчика',test:'Проверка',type:'Клавиатура',boot:'Запуск'};
- stage.innerHTML=`<div class="job-line">${button('leave',symbol('back')+'К заказам','secondary')}<strong>${device(pc)} · ${title}</strong>${label(d)}</div>
+ stage.innerHTML=`<div class="job-line">${localSlot?.lesson?'<span>Занятие</span>':button('leave',symbol('back')+'К заказам','secondary')}<strong>${device(pc)} · ${title}</strong>${label(d)}</div>
   <div class="bench"><section class="instructions">
    <div class="progress">${times(w.steps.length,i=>`<i class="${i<index?'ok':i===index?'now':''}"></i>`)}<span>${phase==='build'?`Деталь ${index+1} из ${w.steps.length}`:status[phase]||'Собрано'}</span></div>
    ${instructions}</section><section class="model">${visual}</section>
@@ -240,7 +240,7 @@ function help(){
  <p>${ico('coin')}<span><b>4. Проверь компьютер.</b> Напечатай образец и нажми Enter. Отдай заказ.</span></p>
  <p>${ico('cup')}<span><b>5. Загляни в награды.</b> На монеты купи улучшения, открой кейс или сделай подарок.</span></p>
  <p>${ico('save')}<span><b>6. Сохрани код.</b> Нажми дискету. Сфотографируй код перед выходом из К1.</span></p>
- </div><div class="actions">${button('close','Понятно','primary')}${button('atlas','Справочник','secondary')} ${button('reset',symbol('again')+'Сначала','secondary')}</div>`);
+ </div><div class="actions">${button('close','Понятно','primary')}${button('atlas','Справочник','secondary')} ${localSlot?.lesson?'':button('reset',symbol('again')+(localSlot?'Сбросить':'Сначала'),'secondary')}</div>`);
  read('help');
 }
 function diploma(){
@@ -361,6 +361,9 @@ document.addEventListener('click',e=>{
  if(target){place(+target.dataset.target);return}
  const btn=e.target.closest('[data-action]');if(!btn)return;
  const [act,num]=btn.dataset.action.split('-'),i=Number(num),w=s.work;
+ if(localSlot?.lesson && ['reset','confirm','cancel','leave','restore'].includes(act)){
+  note('Во время занятия продолжай текущий заказ.');return;
+ }
  switch(act){
  case 'close':closePanel();break;
  case 'presents':presents();break;
@@ -370,6 +373,7 @@ document.addEventListener('click',e=>{
  case 'prize':showPrize(i);break;
  case 'ledger':ledger();break;
  case 'progress':savePanel();break;
+ case 'retry':save();savePanel();break;
  case 'restore':restore();break;
  case 'atlas':atlas();break;
  case 'submit':submitText();break;
@@ -388,7 +392,7 @@ document.addEventListener('click',e=>{
  case 'postcard':
   panel('postcard','Открытка лисёнка',`<div class="preview">${svg(postcard(s.card),'0 0 640 360')}</div>${cardEditor(s.card,true)}`);break;
  case 'reset':
-  panel('reset','Начать сначала?',`<p>Все заказы, монеты и награды исчезнут.</p><div class="actions">${button('close','Продолжить игру','primary')}${button('confirm','Начать заново','secondary')}</div>`);break;
+  panel('reset',localSlot?'Сбросить слот «'+localSlot.slot+'»?':'Начать сначала?',`<p>Все заказы, монеты и награды исчезнут.</p><div class="actions">${button('close','Продолжить игру','primary')}${button('confirm','Начать заново','secondary')}</div>`);break;
  case 'confirm':closePanel();s=fresh();render();break;
  case 'start':
   if(w||s.receipt||s.delays[i]>0||(i===3&&!ready(s)))return;

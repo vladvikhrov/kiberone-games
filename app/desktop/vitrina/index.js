@@ -2,7 +2,9 @@
 /* Витрина целиком: каталог, окно, IPC, запуск игр в песочнице, оценки.
    Источник каталога: папка с .kibgames (ноутбук без метки школы, как на В0) или подписанный каталог школы по сети
    (настроенный ноутбук, net-source.js). schoolError: метка школы есть, но испорчена — витрина пустая, сети нет. */
-const { session } = require('electron');
+const { session, dialog } = require('electron');
+const { starterPackage, addStarter, AUTHOR } = require('./starter');
+const { workshopStore } = require('../workshop-store');
 const { readPackage } = require('../../shared/package-format');
 const { openGame } = require('../sandbox');
 const { loadCatalog } = require('./catalog');
@@ -15,7 +17,7 @@ const fromVitrina = (win, event) => event.sender === win.webContents && event.se
   && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url === W.START_URL;
 
 async function openVitrina({
-  catalogDir, dataDir, appVersion, trustedKeys = {}, netSource = null, schoolError = null,
+  catalogDir, starterDir, dataDir, appVersion, trustedKeys = {}, netSource = null, schoolError = null,
   show = true, width, height, now, log = () => {},
 }) {
   let getCatalog;
@@ -29,6 +31,7 @@ async function openVitrina({
     covers = new Map();
   } else {
     const catalog = await loadCatalog(catalogDir, { trustedKeys, appVersion });
+    if (starterDir) await addStarter(catalog, starterDir, appVersion);
     getCatalog = () => catalog;
     covers = catalog.covers;
   }
@@ -43,17 +46,47 @@ async function openVitrina({
   /* Пакет проверяется заново перед каждым запуском: между показом и запуском файл могли заменить. */
   async function packageFor(game) {
     if (netSource) return netSource.gamePackage(game);
-    const pkg = await readPackage(game.file, { trustedKeys });
+    const pkg = game.starter ? await starterPackage(game.file) : await readPackage(game.file, { trustedKeys });
     const m = pkg.manifest;
     if (m.id !== game.id || m.version !== game.version || pkg.trust.keyId !== game.keyId) return null;
     return pkg;
   }
 
+  let launching = false;
+  let workshopWindow;
   async function launch(game, mode) {
+    if (launching) return { ok: false, reason: 'cancelled' };
+    launching = true;
+    try { return await run(game, mode); } finally { launching = false; }
+  }
+
+  async function run(game, mode) {
+    let workshop;
+
     let pkg;
     try {
       pkg = await packageFor(game);
       if (!pkg) return { ok: false, reason: 'changed' };
+      if (pkg.trust.trusted && pkg.trust.keyId === AUTHOR && game.id === 'novogodniy-pk' && game.version === '3.1.0') {
+        if (workshopWindow && !workshopWindow.isDestroyed()) {
+          if (workshopWindow.isMinimized()) workshopWindow.restore();
+          workshopWindow.focus();
+          return { ok: true };
+        }
+        const labels = ['▲ Ракета', '● Планета', '◆ Кристалл'];
+        const slots = labels.map((slot, i) => ({ slot, store: workshopStore(dataDir, pkg, i + 1), lesson: false }));
+        const buttons = slots.map(({slot, store}) => {
+          try { return slot + (store.load() ? ' · Продолжить' : ' · Новая игра'); }
+          catch { return slot + ' · Ошибка чтения'; }
+        });
+        const { response } = await dialog.showMessageBox(win, {
+          title: 'Мастерская', message: 'Выбери свой значок', detail: 'Игра сохранится на этом ноутбуке.',
+          buttons: [...buttons, 'Отмена'], cancelId: 3, defaultId: 3, noLink: true,
+        });
+        workshop = slots[response];
+        if (!workshop) return { ok: false, reason: 'cancelled' };
+        workshop.store.load();
+      }
     } catch (err) {
       log('launch-error', String(err && err.message));
       return { ok: false, reason: 'failed' };
@@ -61,7 +94,8 @@ async function openVitrina({
     // Пока идёт игра, программа не шлёт ни одного пакета (К21)
     if (netSource) netSource.pause();
     try {
-      const opened = await openGame(pkg, { mode: mode.id, show, onEvent: (e) => log(`game-${e.kind}`, e.detail) });
+      const opened = await openGame(pkg, { mode: mode.id, workshop, show, onEvent: (e) => log(`game-${e.kind}`, e.detail) });
+      if (workshop) workshopWindow = opened.window;
       if (!opened.alreadyOpen) {
         opened.window.once('closed', () => {
           if (netSource) netSource.resume();

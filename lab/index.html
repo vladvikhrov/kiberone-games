@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    К1 • Выбор интерфейса
+  </title>
+  <style>
+    @font-face {
+      font-family: Golos;
+      src: url(../app/desktop/vitrina/ui/fonts/golos-text-cyrillic.woff2);
+    }
+    :root {
+      --ink: #111;
+      --action: #ff5b14;
+      --gap: 20px;
+      --paper: white;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #d6d9dc;
+      color: var(--ink);
+      font:
+        17px Golos,
+        Arial;
+      overflow-wrap: anywhere;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: white;
+      padding: 14px 5%;
+      font-size: 25px;
+      font-weight: 800;
+    }
+    header.dark,
+    .on {
+      background: #111;
+      color: white;
+    }
+    header small {
+      margin-left: auto;
+    }
+    aside {
+      background: var(--action);
+      text-align: center;
+      padding: 5px;
+      letter-spacing: 4px;
+    }
+    small,
+    aside,
+    footer {
+      font: bold 14px monospace;
+      text-transform: uppercase;
+    }
+    .logo {
+      background: var(--action);
+      color: black;
+      border: 2px solid currentColor;
+      padding: 5px 9px;
+      box-shadow: 3px 3px;
+    }
+    .dark .logo {
+      border-color: white;
+      box-shadow: 3px 3px white;
+    }
+    main,
+    footer {
+      width: min(90%, 1120px);
+      margin: 28px auto;
+    }
+    main {
+      min-height: 450px;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 48px);
+      margin: 12px 0 24px;
+      line-height: 1.12;
+    }
+    h2 {
+      font-size: 24px;
+      margin: 6px 0 14px;
+    }
+    p {
+      line-height: 1.5;
+      color: #40454a;
+    }
+    button,
+    article,
+    select {
+      background: white;
+      border: 2px solid #111;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 700;
+      color: inherit;
+      box-shadow: 4px 4px #111;
+      max-width: 100%;
+      min-height: 44px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      transform: translate(-2px, -2px);
+    }
+    button:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    :focus-visible {
+      outline: 4px solid #1356d9;
+      outline-offset: 5px;
+    }
+    article {
+      font-weight: 400;
+      padding: 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+    .list {
+      display: grid;
+      gap: 16px;
+    }
+    .game {
+      display: flex;
+      gap: 18px;
+      text-align: left;
+      align-items: center;
+      padding: 12px;
+    }
+    .game span {
+      min-width: 0;
+    }
+    img {
+      width: 128px;
+      max-width: 38%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      border: 2px solid #111;
+    }
+    .game small {
+      display: block;
+      margin-top: 8px;
+    }
+    .go {
+      background: var(--action);
+      color: #111;
+      font-size: 20px;
+    }
+    .choice {
+      text-align: left;
+      font-size: 27px;
+      padding: 32px;
+      min-height: 215px;
+    }
+    .choice span {
+      display: block;
+      font: 17px Golos;
+      margin-top: 20px;
+    }
+    .status {
+      padding: 10px 0;
+      border-top: 1px solid #c4c8cc;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    footer {
+      padding-top: 16px;
+      border-top: 2px solid;
+    }
+    .panel {
+      max-width: 690px;
+      margin: 52px auto;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      gap: 12px;
+    }
+    input {
+      width: 22px;
+      height: 22px;
+      accent-color: black;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        min-height: 0;
+      }
+      .game {
+        gap: 10px;
+      }
+      article,
+      .choice {
+        padding: 15px;
+      }
+    }
+  </style>
+  <div id="screen"></div>
+  <footer>
+    Макет
+    <select aria-label="Вариант">
+      <option>А · Библиотека</option>
+      <option>Б · По шагам</option></select
+    ><select aria-label="Сценарий"></select>
+  </footer>
+  <script>
+    const [variant, scene] = document.querySelectorAll('select');
+    const titles = [
+      'Старт тьютора',
+      'Занятие идёт',
+      'Вход ученика',
+      'Продолжение',
+      'Нет участников',
+      'Нет связи',
+      'Разные версии',
+      'Выход',
+      'Ошибка записи',
+      'Выбор игры',
+      'Участники',
+      'Свободная игра',
+      'Рабочее место',
+      'Итоги',
+    ];
+    titles.forEach((t) => scene.add(new Option(t)));
+    const games = [
+      ['novogodniy-pk', 'Новогодний ПК · Мастерская', '1–2 класс · 45 мин'],
+      ['kiberpochta', 'Киберпочта', '4–5 класс'],
+      ['vzlomai-seif', 'Взломай сейф', '4–6 класс'],
+    ];
+    let g = 0,
+      selected = [true, true, true],
+      lesson = false;
+    const btn = (t, n, c = '') => '<button class="' + c + '" onclick="go(' + n + ')">' + t + '</button>';
+    function go(n) {
+      scene.selectedIndex = n;
+      const b = variant.selectedIndex,
+        tutor = [0, 1, 4, 6, 9, 10, 13].includes(n);
+      const cards = games
+        .map(
+          ([id, name, age], i) =>
+            '<button class="game ' +
+            (g === i ? 'on' : '') +
+            '" onclick="g=' +
+            i +
+            ';go(' +
+            (n === 9 ? (lesson ? 10 : 11) : n === 11 ? 12 : 0) +
+            ')"><img alt="" src="../games/' +
+            id +
+            '/cover.png"><span>' +
+            name +
+            '<small>' +
+            age +
+            '</small></span></button>',
+        )
+        .join('');
+      const group = selected
+        .map(
+          (v, i) =>
+            '<label><input type="checkbox" ' +
+            (v ? 'checked' : '') +
+            ' onchange="selected[' +
+            i +
+            "]=this.checked;document.querySelector('#start').disabled=!selected.some(Boolean)\">ПК 0" +
+            (i + 1) +
+            '　Готов</label>',
+        )
+        .join('');
+      const start =
+        group +
+        '<p>Остальные играют свободно.</p><button id="start" class="go" ' +
+        (!selected.some(Boolean) ? 'disabled' : '') +
+        ' onclick="go(1)">Начать занятие</button>';
+      const name = games[g][1];
+      const states = ['Подключён', 'Готов', 'Играет', 'Нужна помощь', 'Потеряна связь', 'Завершил'];
+      const table = states
+        .map(
+          (s, i) =>
+            '<div class="status">ПК 0' +
+            (i + 1) +
+            ' <b>' +
+            s +
+            '</b>' +
+            (i === 4 ? btn('Вернуть к игре', 2) : '') +
+            '</div>',
+        )
+        .join('');
+      const panel = (title, desc, buttons) =>
+        '<article class="panel"><small>' +
+        name +
+        '</small><h1>' +
+        title +
+        '</h1><p>' +
+        desc +
+        '</p><div class="row">' +
+        buttons +
+        '</div></article>';
+      let html;
+      if (!n)
+        html = b
+          ? '<small>01 / 04　 Режим</small><h1>Как будем играть?</h1><div class="grid"><button class="choice" onclick="lesson=false;go(9)">Свободная игра →<span>Каждый сам выбирает игру и время старта.</span></button><button class="choice on" onclick="lesson=true;go(9)">Занятие →<span>Выберите игру и участников. Запустите вместе.</span></button></div>'
+          : '<h1>Библиотека</h1><div class="grid"><div class="list">' +
+            cards +
+            '</div><article><small>Выбрано</small><h2>' +
+            name +
+            '</h2><label><input type="checkbox" ' +
+            (lesson ? 'checked' : '') +
+            ' onchange="lesson=this.checked;go(0)">Занятие</label>' +
+            (lesson ? start : '<p>Можно играть самостоятельно.</p>' + btn('Играть', 12, 'go')) +
+            '</article></div>';
+      else if (n === 1)
+        html =
+          '<small>Занятие идёт</small><h2>' +
+          name +
+          '</h2><div class="grid">' +
+          (!b ? '<div class="list">' + cards + '</div>' : '') +
+          '<article>' +
+          table +
+          '</article>' +
+          (b
+            ? '<article><h2>Проверьте ПК 04</h2><p>Ученику нужна помощь. На ПК 05 ждём подключения.</p>' +
+              btn('Завершить занятие', 13, 'go') +
+              '</article>'
+            : '') +
+          '</div>' +
+          (!b ? '<br>' + btn('Завершить занятие', 13, 'go') : '');
+      else if (n === 9 || n === 11)
+        html =
+          '<h1>' +
+          (n === 9 ? '02　Выберите игру' : 'Свободная игра') +
+          '</h1><div class="list">' +
+          cards +
+          '</div>';
+      else if (n === 10)
+        html = panel('03　Кто играет?', '04　Когда все готовы, начните занятие.', '<div>' + start + '</div>');
+      else {
+        const data = {
+          2: ['Твоё занятие', 'ПК 03 · Игра уже открыта для группы.', 'Войти', 3],
+          3: ['Твоя мастерская', '▲ Ракета　·　Заказ для лисёнка　·　Сборка', 'Продолжить', 12],
+          4: ['Никого нет', 'Откройте К1 Игры на ноутбуках учеников.', 'Проверить ещё раз', 10],
+          5: [
+            'Пропала связь',
+            'Работа осталась на ноутбуке. Подключись к Wi-Fi класса.',
+            'Вернуться к заданию',
+            3,
+          ],
+          6: ['Обновите игру', 'На ПК 03 версия 2.0. Нужна 3.0. Проверьте раздачу.', 'Проверить', 10],
+          7: ['Выйти из игры?', 'Вернуться в библиотеку поможет тьютор.', 'Остаться', 12],
+          8: [
+            'Не удалось сохранить',
+            'Не закрывай игру. Позови тьютора и освободи место.',
+            'Повторить запись',
+            12,
+          ],
+          12: ['Сборка', 'Сохранено на этом ноутбуке', 'Выйти', 7],
+          13: ['Занятие завершено', 'Ученикам доступна библиотека.', 'В начало', 0],
+        }[n];
+        html = panel(
+          data[0],
+          data[1],
+          btn(data[2], data[3], 'go') + (n === 7 ? btn('Позвать тьютора', 2) : ''),
+        );
+        if (!b && !tutor)
+          html = '<div class="grid"><div class="list" inert>' + cards + '</div>' + html + '</div>';
+      }
+      document.querySelector('#screen').innerHTML =
+        (tutor ? '<aside>ТЬЮТОР</aside>' : '') +
+        '<header class="' +
+        (tutor ? 'dark' : '') +
+        '"><span class="logo">К1</span>' +
+        (tutor ? 'Игры школы' : 'Игры') +
+        '<small>' +
+        (tutor ? 'Группа 01　 /　 6 ПК' : 'ПК 03') +
+        '</small></header><main tabindex="-1">' +
+        html +
+        '</main>';
+    }
+    variant.onchange = () => {
+      lesson = false;
+      go(0);
+    };
+    scene.onchange = () => go(scene.selectedIndex);
+    go(0);
+  </script>
+</html>

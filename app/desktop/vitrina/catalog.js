@@ -10,7 +10,7 @@ const { groupsOf } = require('../../shared/groups');
 const MAX_FILES = 100;
 const COVER_MIME = { png: 'image/png', webp: 'image/webp' };
 
-async function loadCatalog(dir, { trustedKeys = {}, appVersion }) {
+async function loadCatalog(dir, { trustedKeys = {}, appVersion, starter = false }) {
   const games = [];
   const skipped = [];
   const covers = new Map(); // sha256 hex -> { data, mime }
@@ -21,12 +21,13 @@ async function loadCatalog(dir, { trustedKeys = {}, appVersion }) {
   } catch {
     return { games, skipped, covers, missing: true };
   }
+  if (starter) names = Object.keys(require('./starter.json'));
   for (const name of names.slice(MAX_FILES)) skipped.push({ file: name, reason: `больше ${MAX_FILES} файлов в папке` });
 
   for (const name of names.slice(0, MAX_FILES)) {
     const file = path.join(dir, name);
     let pkg;
-    try { pkg = await readPackage(file, { trustedKeys }); } catch (err) { skipped.push({ file: name, reason: err.message }); continue; }
+    try { pkg = starter ? await require('./starter').starterPackage(file) : await readPackage(file, { trustedKeys }); } catch (err) { skipped.push({ file: name, reason: err.message }); continue; }
     const { manifest: m, trust, files } = pkg;
     if (games.some((g) => g.id === m.id)) { skipped.push({ file: name, reason: `игра ${m.id} уже есть в папке` }); continue; }
 
@@ -46,7 +47,7 @@ async function loadCatalog(dir, { trustedKeys = {}, appVersion }) {
       topic: m.topic, author: trust.name, keyId: trust.keyId, state, groups: groupsOf(m.grades), cover: coverId(m.cover),
       multiMode: Array.isArray(m.modes),
       modes: gameModes(m).map((x) => ({ id: x.id, title: x.title, about: x.about, cover: coverId(x.cover) })),
-      file,
+      file, ...(starter ? { starter: true } : {}),
     });
   }
   games.sort((a, b) => a.title.localeCompare(b.title, 'ru'));

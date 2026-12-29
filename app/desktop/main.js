@@ -134,6 +134,8 @@ if (!app.requestSingleInstanceLock()) {
       vitrina = await openVitrina({
         catalogDir: catalogDir(), dataDir: app.getPath('userData'), appVersion: app.getVersion(), trustedKeys: loadTrustedKeys(),
         schoolError: SCHOOL ? SCHOOL.error : null,
+        starterDir: app.isPackaged ? path.join(app.getAppPath(), 'starter') :
+          process.argv.some(a => a.startsWith('--catalog=')) ? null : path.resolve(__dirname, '../../kibgames'),
       });
     }
   });

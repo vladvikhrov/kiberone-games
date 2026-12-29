@@ -36,8 +36,8 @@ test('И2: значки подключены к exe, установщику и �
   assert.equal(tutor.nsis.installerIcon, 'build/tutor/icon.ico');
 });
 
-test('Обе программы ставятся для всех пользователей, версия 1.2.0, NSIS-скрипты подключены', () => {
-  assert.equal(pkg.version, '1.2.0');
+test('Обе программы ставятся для всех пользователей, версия 1.3.0, NSIS-скрипты подключены', () => {
+  assert.equal(pkg.version, '1.3.0');
   for (const c of [pkg.build, tutor]) {
     assert.equal(c.nsis.perMachine, true);
     assert.equal(c.nsis.oneClick, false);

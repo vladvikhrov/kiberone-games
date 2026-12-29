@@ -21,6 +21,7 @@
 
   let catalog = { games: [], skipped: 0, missing: false, net: { configured: false } };
   let group = 'all';
+  let bestFirst = false;
   let current = null; // открытое окно: { kind, game, modeId, modal, returnId, ... }
 
   /* ---------- Построение DOM без разметки ---------- */
@@ -134,7 +135,10 @@
     const nav = $('filters');
     nav.replaceChildren(...GROUPS.map(([id, label]) => h('button', {
       class: 'btn-filter', type: 'button', 'aria-pressed': String(group === id), text: label,
-      onclick: () => { group = id; renderFilters(); renderGrid(); },
+      onclick: () => {
+        group = id; renderFilters(); renderGrid();
+        nav.querySelector('[aria-pressed="true"]').focus();
+      },
     })));
   }
 
@@ -150,7 +154,7 @@
       h('span', { class: 'card-body' },
         game.lesson ? h('span', { class: 'tag tag-lesson', text: 'СЕГОДНЯ НА ЗАНЯТИИ' }) : null,
         h('span', { class: 'card-title', text: game.title }),
-        h('span', { class: 'meta', text: author }),
+        h('span', { class: 'meta', text: game.grades + ' · ' + game.minutes + ' мин', title: author }),
         rating,
         state ? h('span', { class: 'tag', text: tagText(game) }) : null,
         PENDING.has(game.state) && game.progress > 0 ? progressBar(game.progress) : null));
@@ -163,8 +167,26 @@
     return h('span', { class: 'progress', 'aria-hidden': 'true' }, bar);
   }
 
+  $('best').addEventListener('click', () => {
+    bestFirst = !bestFirst;
+    $('best').setAttribute('aria-pressed', String(bestFirst));
+    renderGrid();
+    announce(bestFirst ? 'Сначала игры с высоким рейтингом' : 'Обычный порядок');
+  });
+
   function renderGrid() {
     const shown = catalog.games.filter((g) => group === 'all' || g.groups.includes(group));
+    const rated = shown.filter(g => !g.rating.few).length;
+    if (bestFirst) {
+      // Не меняем исходный каталог. Стабильная сортировка сохраняет порядок при равенстве.
+      shown.sort((a,b) => Number(b.lesson) - Number(a.lesson)
+        || (b.rating.avg ?? -1) - (a.rating.avg ?? -1)
+        || (a.rating.few ? 0 : b.rating.n - a.rating.n));
+    }
+    setText($('count'), shown.length + ' ' + plural(shown.length, 'игра', 'игры', 'игр'));
+    $('rank-note').hidden = !bestFirst || !shown.length;
+    setText($('rank-note'), rated ? 'Сначала игры занятия, затем лучшие по оценкам. Для рейтинга нужно 5 оценок.'
+      : 'Пока нет игр с пятью оценками. Сыграй и поставь звёзды!');
     grid.replaceChildren(...shown.map(card));
     const empty = $('empty');
     empty.hidden = shown.length > 0 || !$('ask').hidden; // на экране «Попроси тьютора» своя подпись
@@ -183,6 +205,7 @@
     const i = catalog.games.findIndex((g) => g.id === fresh.id);
     if (i < 0) return;
     catalog.games[i] = fresh;
+    if (bestFirst) { renderGrid(); return; }
     const old = cardOf(fresh.id);
     if (old) {
       const hadFocus = document.activeElement === old;
@@ -340,6 +363,10 @@
       if (result.ok) {
         current.launched = m.id;
         renderMode();
+      } else if (result.reason === 'cancelled') {
+        renderMode();
+        play.disabled = false;
+        play.focus();
       } else if (result.reason === 'queued') {
         // Игра встала первой: кнопка покажет ход загрузки после catalog.changed
         game = { ...game, first: true };
