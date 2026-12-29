@@ -50,6 +50,8 @@ app
       assert(
         await js('document.body.scrollWidth<=innerWidth && document.body.innerText.includes("кибероны")'),
       );
+      await until(() => js('[...document.images].every(i=>i.complete && i.naturalWidth>0)'));
+      await delay(350);
       await shot('market-' + width);
     }
     for (const [i, g] of ['all', 'junior', 'middle', 'senior'].entries()) {

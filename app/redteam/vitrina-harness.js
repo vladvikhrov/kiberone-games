@@ -217,21 +217,33 @@ async function hardened() {
   await js(win, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))");
   await sleep(400);
 
-  // В12: анимации есть по умолчанию и пропадают при prefers-reduced-motion
-  const animationsOnOpen = async () => {
-    await click(win, '.card[data-id="kiberpochta"]');
-    const n = await js(win, 'document.getAnimations().length', false);
+  // В12. На машине сборки Windows сокращение движения может быть уже включено.
+  // Явно проверяем оба режима в том же вызове, пока анимация длительностью 200 мс не закончилась.
+  const animationsOnOpen = async (preference) => {
+    await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: preference }],
+    });
+    const matched = await js(win, `matchMedia('(prefers-reduced-motion: ${preference})').matches`);
+    if (!matched) throw Error('Не установлено prefers-reduced-motion: ' + preference);
+    const n = await js(win, `(() => {
+      document.querySelector('.card[data-id="kiberpochta"]').click();
+      const overlay = document.getElementById('overlay');
+      if (overlay.hidden || !overlay.querySelector('.modal')) throw Error('Карточка не открылась');
+      return overlay.getAnimations({subtree:true}).length;
+    })()`);
     await sleep(400);
     await js(win, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))");
     await sleep(500);
     return n;
   };
-  r.motionNormal = await animationsOnOpen();
   win.webContents.debugger.attach('1.3');
-  await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  r.motionReduced = await animationsOnOpen();
-  r.motionMatch = await js(win, "matchMedia('(prefers-reduced-motion: reduce)').matches");
-  win.webContents.debugger.detach();
+  try {
+    r.motionNormal = await animationsOnOpen('no-preference');
+    r.motionReduced = await animationsOnOpen('reduce');
+    r.motionMatch = await js(win, "matchMedia('(prefers-reduced-motion: reduce)').matches");
+  } finally {
+    win.webContents.debugger.detach();
+  }
 
   r.events = events;
   finish(r);
